@@ -13,6 +13,7 @@ interface ListenBrainzListen {
       duration_ms?: number;
       artist_mbids?: string[];
       release_mbid?: string;
+      release_group_mbid?: string;
       recording_mbid?: string;
       spotify_id?: string;
       youtube_id?: string;
@@ -182,12 +183,14 @@ export class ListenBrainzService extends BaseService {
                 album: latestListen.track_metadata.release_name || "",
                 albumArt,
                 url: latestListen.track_metadata.additional_info?.recording_mbid
-                    ? `https://listenbrainz.org/recording/${latestListen.track_metadata.additional_info.recording_mbid}/`
+                    ? `https://listenbrainz.org/track/${latestListen.track_metadata.additional_info.recording_mbid}/`
                     : `https://listenbrainz.org/user/${encodeURIComponent(username)}/listens/`,
                 artistMbid:
           latestListen.track_metadata.additional_info?.artist_mbids?.[0],
                 releaseMbid:
           latestListen.track_metadata.additional_info?.release_mbid,
+                releaseGroupMbid:
+          latestListen.track_metadata.additional_info?.release_group_mbid,
                 recordingMbid:
           latestListen.track_metadata.additional_info?.recording_mbid,
 

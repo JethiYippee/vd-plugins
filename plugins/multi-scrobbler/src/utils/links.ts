@@ -57,15 +57,37 @@ export function getTrackUrl(
                 : `https://libre.fm/user/${encodeURIComponent(username)}`;
         case "listenbrainz":
             return isMbid(track.recordingMbid)
-                ? `https://listenbrainz.org/recording/${track.recordingMbid}/`
+                ? `https://listenbrainz.org/track/${track.recordingMbid}/`
                 : `https://listenbrainz.org/user/${encodeURIComponent(username)}/listens/`;
+    }
+}
+
+export function getTrackDetailsUrl(
+    service: ServiceType,
+    track: Track,
+    username: string,
+): string | undefined {
+    switch (service) {
+        case "lastfm":
+            return isAllowedServiceUrl(track.url, ["last.fm"])
+                ? track.url
+                : track.artist && track.name
+                    ? getTrackUrl(service, track, username)
+                    : undefined;
+        case "librefm":
+            return isAllowedServiceUrl(track.url, ["libre.fm"])
+                ? track.url
+                : undefined;
+        case "listenbrainz":
+            return isMbid(track.recordingMbid)
+                ? `https://listenbrainz.org/track/${track.recordingMbid}/`
+                : undefined;
     }
 }
 
 export function getArtistUrl(
     service: ServiceType,
     track: Track,
-    username: string,
 ): string | undefined {
     if (!track.artist) return undefined;
 
@@ -77,7 +99,7 @@ export function getArtistUrl(
         case "listenbrainz":
             return isMbid(track.artistMbid)
                 ? `https://listenbrainz.org/artist/${track.artistMbid}/`
-                : getTrackUrl(service, track, username);
+                : undefined;
     }
 }
 
@@ -98,9 +120,12 @@ export function getAlbumUrl(
                 ? `https://libre.fm/music/${encodeURIComponent(track.artist)}/${encodeURIComponent(track.album)}`
                 : getTrackUrl(service, track, username);
         case "listenbrainz":
-            return isMbid(track.releaseMbid)
-                ? `https://listenbrainz.org/release/${track.releaseMbid}/`
-                : getTrackUrl(service, track, username);
+            if (isMbid(track.releaseMbid)) {
+                return `https://listenbrainz.org/release/${track.releaseMbid}/`;
+            }
+            return isMbid(track.releaseGroupMbid)
+                ? `https://listenbrainz.org/release-group/${track.releaseGroupMbid}/`
+                : undefined;
     }
 }
 

@@ -62,6 +62,7 @@ export type Track = {
   url: string;
   artistMbid?: string;
   releaseMbid?: string;
+  releaseGroupMbid?: string;
   recordingMbid?: string;
   date: string;
   nowPlaying: boolean;

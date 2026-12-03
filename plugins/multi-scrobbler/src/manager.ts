@@ -19,7 +19,7 @@ import {
     getActivityButtons,
     getAlbumUrl,
     getArtistUrl,
-    getTrackUrl,
+    getTrackDetailsUrl,
 } from "./utils/links";
 
 enum ActivityType {
@@ -191,15 +191,15 @@ class PluginManager {
                 : undefined;
 
             if (activeService) {
-                activity.details_url = getTrackUrl(
+                const trackDetailsUrl = getTrackDetailsUrl(
                     activeService,
                     lastTrack,
                     username || "",
                 );
+                if (trackDetailsUrl) activity.details_url = trackDetailsUrl;
                 const artistUrl = getArtistUrl(
                     activeService,
                     lastTrack,
-                    username || "",
                 );
                 if (artistUrl) activity.state_url = artistUrl;
                 activity.buttons = getActivityButtons(

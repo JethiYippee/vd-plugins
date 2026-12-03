@@ -3,8 +3,8 @@
   "description": "Show off your music status from Last.fm, Libre.fm, or ListenBrainz on your Discord profile with comprehensive console logging.",
   "authors": [
     {
-      "name": "kmmiio99o",
-      "id": "879393496627306587"
+      "name": "Jethro",
+      "id": "961292362208919582"
     }
   ],
   "main": "src/index.tsx",
