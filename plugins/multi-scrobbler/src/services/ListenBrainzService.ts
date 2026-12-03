@@ -181,9 +181,15 @@ export class ListenBrainzService extends BaseService {
                 artist: latestListen.track_metadata.artist_name,
                 album: latestListen.track_metadata.release_name || "",
                 albumArt,
-                url:
-          latestListen.track_metadata.additional_info?.origin_url ||
-          `https://listenbrainz.org/player/${latestListen.track_metadata.additional_info?.recording_mbid || `${encodeURIComponent(latestListen.track_metadata.artist_name)}/${encodeURIComponent(latestListen.track_metadata.track_name)}`}`,
+                url: latestListen.track_metadata.additional_info?.recording_mbid
+                    ? `https://listenbrainz.org/recording/${latestListen.track_metadata.additional_info.recording_mbid}/`
+                    : `https://listenbrainz.org/user/${encodeURIComponent(username)}/listens/`,
+                artistMbid:
+          latestListen.track_metadata.additional_info?.artist_mbids?.[0],
+                releaseMbid:
+          latestListen.track_metadata.additional_info?.release_mbid,
+                recordingMbid:
+          latestListen.track_metadata.additional_info?.recording_mbid,
 
                 date: isNowPlaying
                     ? "now"

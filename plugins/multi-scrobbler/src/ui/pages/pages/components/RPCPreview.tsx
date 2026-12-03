@@ -156,7 +156,7 @@ export default function RPCPreview() {
         let text = "";
 
         if (getStorage("showAlbumInTooltip") && previewTrack?.album) {
-            text += `on ${previewTrack.album}`;
+            text += previewTrack.album;
         }
 
         if (getStorage("showDurationInTooltip") && previewTrack?.duration) {

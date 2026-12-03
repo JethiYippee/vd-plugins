@@ -4,7 +4,9 @@ export type Activity = {
   flags: number;
   type: number;
   details?: string;
+  details_url?: string;
   state?: string;
+  state_url?: string;
   timestamps?: {
     _enabled?: boolean;
     start: number | string;
@@ -23,8 +25,10 @@ export type ActivityButton = {
 export type ActivityAssets = {
   large_image?: string;
   large_text?: string;
+  large_url?: string;
   small_image?: string;
   small_text?: string;
+  small_url?: string;
 };
 
 export type ServiceType = "lastfm" | "librefm" | "listenbrainz";
@@ -56,6 +60,9 @@ export type Track = {
   album: string;
   albumArt: string | null;
   url: string;
+  artistMbid?: string;
+  releaseMbid?: string;
+  recordingMbid?: string;
   date: string;
   nowPlaying: boolean;
   loved: boolean;

@@ -9,6 +9,13 @@ interface LastFMResponse {
   };
   track?: {
     duration: string;
+    mbid?: string;
+    artist?: {
+      mbid?: string;
+    };
+    album?: {
+      mbid?: string;
+    };
   };
   error?: number;
   message?: string;
@@ -18,10 +25,13 @@ interface LastFMTrack {
   name: string;
   artist: {
     name: string;
+    mbid?: string;
   };
   album: {
     "#text": string;
+    mbid?: string;
   };
+  mbid?: string;
   image?: {
     size: string;
     "#text": string;
@@ -115,6 +125,7 @@ export class LastFmService extends BaseService {
 
             let duration: number | null = null;
             let endTime: number | null = null;
+            let trackInfo: LastFMResponse | undefined;
 
             // get track length if it's currently playing
             if (isNowPlaying) {
@@ -128,8 +139,7 @@ export class LastFmService extends BaseService {
                     });
 
                     const trackInfoUrl = `${Constants.SERVICES.lastfm.baseUrl}?${trackInfoParams}`;
-                    const trackInfo: LastFMResponse =
-            await this.makeRequest(trackInfoUrl);
+                    trackInfo = await this.makeRequest(trackInfoUrl);
 
                     if (trackInfo?.track?.duration) {
                         duration = parseInt(trackInfo.track.duration);
@@ -154,6 +164,11 @@ export class LastFmService extends BaseService {
                 album: resolveField(lastTrack.album, "title"),
                 albumArt,
                 url: lastTrack.url,
+                artistMbid:
+          lastTrack.artist.mbid || trackInfo?.track?.artist?.mbid,
+                releaseMbid:
+          lastTrack.album.mbid || trackInfo?.track?.album?.mbid,
+                recordingMbid: lastTrack.mbid || trackInfo?.track?.mbid,
                 date: lastTrack.date?.["#text"] ?? "now",
                 nowPlaying: isNowPlaying,
                 loved: lastTrack.loved === "1",

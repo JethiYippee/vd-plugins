@@ -14,6 +14,13 @@ import {
     formatDuration,
     getCurrentTimestamp,
 } from "./utils/time";
+import { getAlbumArtworkUrl } from "./utils/artwork";
+import {
+    getActivityButtons,
+    getAlbumUrl,
+    getArtistUrl,
+    getTrackUrl,
+} from "./utils/links";
 
 enum ActivityType {
   PLAYING = 0,
@@ -170,6 +177,38 @@ class PluginManager {
                 application_id: Constants.APPLICATION_ID,
             };
 
+            const activeService = currentSettings.service;
+            const username =
+        activeService === "lastfm"
+            ? currentSettings.username
+            : activeService === "librefm"
+                ? currentSettings.librefmUsername
+                : activeService === "listenbrainz"
+                    ? currentSettings.listenbrainzUsername
+                    : "";
+            const albumUrl = activeService
+                ? getAlbumUrl(activeService, lastTrack, username || "")
+                : undefined;
+
+            if (activeService) {
+                activity.details_url = getTrackUrl(
+                    activeService,
+                    lastTrack,
+                    username || "",
+                );
+                const artistUrl = getArtistUrl(
+                    activeService,
+                    lastTrack,
+                    username || "",
+                );
+                if (artistUrl) activity.state_url = artistUrl;
+                activity.buttons = getActivityButtons(
+                    activeService,
+                    username || "",
+                    lastTrack,
+                );
+            }
+
             // replace template variables in app name if user is using them
             if (activity.name.includes("{{")) {
                 const variables = {
@@ -203,53 +242,55 @@ class PluginManager {
             }
 
             // set up album art and tooltip text - SIMPLIFIED VERSION (no fallback image)
-            if (lastTrack.album || lastTrack.albumArt) {
-                const assetUrls = lastTrack.albumArt ? [lastTrack.albumArt] : [];
-                const assets = await fetchAsset(assetUrls);
+            const artworkUrl = await getAlbumArtworkUrl(
+                lastTrack,
+                currentSettings.verboseLogging,
+            );
+            const assets = await fetchAsset(artworkUrl ? [artworkUrl] : []);
 
-                // Only use album art if available
-                let largeImageAsset = assets[0];
+            // Only use album art if available
+            let largeImageAsset = assets[0];
 
-                if (largeImageAsset) {
-                    activity.assets = {
-                        large_image: largeImageAsset,
-                    };
+            if (largeImageAsset) {
+                activity.assets = {
+                    large_image: largeImageAsset,
+                    ...(albumUrl && { large_url: albumUrl }),
+                };
 
-                    // Build tooltip text based on settings
-                    if (currentSettings.showLargeText) {
-                        let largeText = "";
+                // Build tooltip text based on settings
+                if (currentSettings.showLargeText) {
+                    let largeText = "";
 
-                        if (currentSettings.showAlbumInTooltip && lastTrack.album) {
-                            largeText += `on ${lastTrack.album}`;
-                        }
+                    if (currentSettings.showAlbumInTooltip && lastTrack.album) {
+                        largeText += lastTrack.album;
+                    }
 
-                        if (currentSettings.showDurationInTooltip && lastTrack.duration) {
-                            const durationText = formatDuration(lastTrack.duration);
-                            if (largeText) {
-                                largeText += ` • ${durationText}`;
-                            } else {
-                                largeText = durationText;
-                            }
-                        }
-
+                    if (currentSettings.showDurationInTooltip && lastTrack.duration) {
+                        const durationText = formatDuration(lastTrack.duration);
                         if (largeText) {
-                            activity.assets.large_text = largeText;
+                            largeText += ` • ${durationText}`;
+                        } else {
+                            largeText = durationText;
                         }
                     }
 
-                    logVerbose("Album art set:", largeImageAsset);
-                    if (activity.assets.large_text) {
-                        logVerbose("Tooltip text set:", activity.assets.large_text);
+                    if (largeText) {
+                        activity.assets.large_text = largeText;
                     }
-                } else if (
-                    lastTrack.album &&
-          currentSettings.showLargeText &&
-          currentSettings.showAlbumInTooltip
-                ) {
-                    activity.assets = {
-                        large_text: `on ${lastTrack.album}`,
-                    };
                 }
+
+                logVerbose("Album art set:", largeImageAsset);
+                if (activity.assets.large_text) {
+                    logVerbose("Tooltip text set:", activity.assets.large_text);
+                }
+            } else if (
+                lastTrack.album &&
+        currentSettings.showLargeText &&
+        currentSettings.showAlbumInTooltip
+            ) {
+                activity.assets = {
+                    large_text: lastTrack.album,
+                };
             }
 
             logVerbose("Setting Discord activity:", activity);
